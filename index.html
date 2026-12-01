@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Briefing do Grande Dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf7f3;--card:#fff;--ink:#2b2523;--muted:#7a6f6a;--line:#e7dfd8;--accent:#8a5a44;--accent2:#f2e8e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{text-align:center;padding:36px 20px 10px}
+.brand{font:600 13px Inter;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+h1{font:600 34px/1.1 "Cormorant Garamond",serif;margin:10px 0 8px}
+header p{color:var(--muted);max-width:520px;margin:0 auto;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin:16px 0}
+h2{font:600 24px "Cormorant Garamond",serif;margin:0 0 4px;color:var(--accent)}
+.hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+label{display:block;font-weight:500;font-size:14.5px;margin:14px 0 5px}
+.sub{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+textarea{min-height:84px;resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(250,247,243,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;backdrop-filter:blur(6px)}
+button{font:600 16px Inter;border:0;border-radius:12px;padding:14px 22px;background:var(--accent);color:#fff;cursor:pointer;flex:1;max-width:420px}
+button.sec{background:var(--accent2);color:var(--accent);flex:0 0 auto}
+#prog{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+#out{display:none}
+#out textarea{min-height:260px;font-size:13px;font-family:ui-monospace,monospace}
+.ok{color:#3c7a4a;font-weight:600;margin:10px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Victoria Medeiros Eventos</div>
+  <h1>Briefing do grande dia</h1>
+  <p>Respondam com calma e do jeito que imaginam. Não existe resposta errada: o que ficar em branco, a gente decide junto. Suas respostas ficam salvas neste aparelho enquanto vocês preenchem.</p>
+  <div id="prog"></div>
+</header>
+<main id="form"></main>
+
+<main id="out">
+  <section>
+    <h2>Pronto!</h2>
+    <p class="hint">Copie o texto abaixo e envie para a Victoria pelo WhatsApp.</p>
+    <textarea id="txt" readonly></textarea>
+    <div id="msg"></div>
+  </section>
+</main>
+
+<div class="bar">
+  <button class="sec" id="back" style="display:none">Editar</button>
+  <button id="go">Gerar respostas para enviar</button>
+</div>
+
+<script>
+const S=[
+{
+"t": "Dados do evento",
+"h": "Reconfirmando as informações importantes do evento. Horários, locais e pessoas podem mudar depois do contrato.",
+"f": [
+[
+"data",
+"Data do evento",
+"date"
+],
+[
+"end",
+"Endereço completo da cerimônia e festa",
+"text",
+"Nome do local - Endereço"
+],
+[
+"conv",
+"Quantidade de convidados prevista",
+"number",
+"Quantidade real contratada com o buffet."
+]
+]
+},
+{
+"t": "Família da noiva",
+"h": "Observações importantes (relação familiar, homenagens, restrições) podem ir nos campos abaixo.",
+"f": [
+[
+"pais_noiva",
+"Os pais da noiva estarão presentes?",
+"area",
+"Nome e telefone de ambos. Se forem separados ou falecidos, registre aqui."
+],
+[
+"avos_noiva",
+"Nome e telefone dos avós da noiva que estarão presentes",
+"area",
+"Se forem separados, descreva a relação. Algum fará parte do cortejo? Indique se é paterno ou materno."
+],
+[
+"irm_noiva",
+"Nome e telefone dos irmãos da noiva",
+"area"
+]
+]
+},
+{
+"t": "Família do noivo",
+"h": "",
+"f": [
+[
+"pais_noivo",
+"Os pais do noivo estarão presentes?",
+"area",
+"Nome e telefone de ambos. Se forem separados ou falecidos, registre aqui."
+],
+[
+"avos_noivo",
+"Nome e telefone dos avós do noivo que estarão presentes",
+"area",
+"Se forem separados, descreva a relação. Algum fará parte do cortejo? Indique se é paterno ou materno."
+],
+[
+"irm_noivo",
+"Nome e telefone dos irmãos do noivo",
+"area"
+]
+]
+},
+{
+"t": "Pessoas e cuidados",
+"h": "Cuidamos de vocês e dos convidados. Relatem qualquer observação.",
+"f": [
+[
+"crianca",
+"Terá crianças? Alguma delas é muito agitada?",
+"area",
+"Cite nomes."
+],
+[
+"autismo",
+"Criança com autismo ou síndrome de Down?",
+"area",
+"Som ou outras atrações podem ser gatilho."
+],
+[
+"gravida",
+"Grávidas ou lactantes?",
+"area",
+"Ex.: ANA PAULA - GRÁVIDA. A lactante pode usar o camarim para amamentar?"
+],
+[
+"idoso",
+"Algum idoso com dificuldade de locomoção, audição ou outra necessidade especial?",
+"area",
+"Nome e breve descrição."
+],
+[
+"fumante",
+"Fumantes?",
+"text",
+"Sim, Não ou outro."
+],
+[
+"cadeirante",
+"Haverá cadeirante?",
+"area",
+"Se sim, reservamos mesa perto do toalete, do buffet ou da entrada?"
+],
+[
+"idioma",
+"Pessoas que não falam português?",
+"text",
+"Informe o idioma."
+],
+[
+"brigas",
+"Como agir em caso de brigas entre convidados?",
+"area",
+"Alguém específico para acionar? Algum problema familiar, pessoas que não devem ficar próximas?"
+],
+[
+"bebado",
+"Como proceder se algum convidado exceder na bebida alcoólica?",
+"area",
+"Alguém que perde a linha quando bebe? Alguém de referência para nos apoiar? Envie a foto no grupo."
+],
+[
+"surpresa",
+"Como agir em caso de surpresas ou discursos?",
+"area",
+"Vocês gostam de homenagens, ou preferem que sejam feitas em outra oportunidade?"
+]
+]
+},
+{
+"t": "Making of da noiva",
+"h": "",
+"f": [
+[
+"robe",
+"Já pensou no robe, acessórios etc.?",
+"text"
+],
+[
+"mk_noiva",
+"Onde será o making of da noiva?",
+"text",
+"Endereço completo."
+],
+[
+"mk_noiva_quem",
+"Quem se arruma com você? Elas terão robe?",
+"area",
+"Coloque os NOMES. Elas se arrumam com a mesma equipe ou com outra?"
+],
+[
+"mk_noiva_comida",
+"Alimentação durante o making of",
+"text",
+"Vão levar por conta própria ou contratar o serviço?"
+],
+[
+"mk_noiva_obs",
+"Alguma outra observação",
+"area"
+]
+]
+},
+{
+"t": "Making of do noivo",
+"h": "",
+"f": [
+[
+"mk_noivo",
+"Onde será o making of?",
+"text",
+"Endereço completo."
+],
+[
+"mk_noivo_quem",
+"Quem se arruma com você?",
+"area"
+],
+[
+"mk_noivo_comida",
+"Alimentação durante o making of",
+"text",
+"Vão levar por conta própria ou contratar o serviço?"
+]
+]
+},
+{
+"t": "Fotos pré-cerimônia",
+"h": "O que vocês desejam registrar antes da cerimônia.",
+"f": [
+[
+"fl_quer",
+"Vocês querem fazer first look?",
+"sel",
+[
+"Sim",
+"Não",
+"Ainda não sei"
+]
+],
+[
+"fl_com",
+"First look com quem?",
+"area",
+"Ex.: first touch com o noivo, first look com o pai, com o irmão, com as mulheres que se arrumam com a noiva."
+],
+[
+"brinde_mad",
+"Deseja o momento do brinde com as madrinhas?",
+"area",
+"Se sim, o espumante é levado por vocês. As taças alinhamos com o buffet."
+],
+[
+"fotos_pre",
+"Outras fotos que desejam antes da cerimônia",
+"area",
+"Detalhes (vestido, sapato, alianças, convite), making of, retrato individual, com pais, irmãos, madrinhas, padrinhos…"
+],
+[
+"fotos_pre_obs",
+"Algo que NÃO querem nas fotos pré-cerimônia, ou observações",
+"area"
+]
+]
+},
+{
+"t": "Motorista da noiva",
+"h": "Atenção: precisa ser alguém que NÃO faça parte do cortejo. Quem faz parte chega 30 minutos antes ao local da cerimônia.",
+"f": [
+[
+"mot_noiva",
+"Nome e telefone de quem buscará a noiva no salão e a levará à cerimônia (e depois o casal à recepção, se forem locais distintos)",
+"area"
+],
+[
+"mot_carro",
+"Quem levará o carro do noivo para a recepção?",
+"area",
+"Ele deve estacionar na vaga reservada, para guardarmos os pertences do casal."
+]
+]
+},
+{
+"t": "Detalhes da cerimônia",
+"h": "",
+"f": [
+[
+"tipo",
+"Que tipo de cerimônia será?",
+"text",
+"Católica Apostólica Romana, Católica Brasileira, evangélica, espírita, ecumênica etc."
+],
+[
+"celebrante",
+"Nome e telefone do celebrante",
+"text",
+"Padre, pastor, amigo do casal ou outro?"
+],
+[
+"altar",
+"Quem ficará no altar?",
+"area",
+"Todos em pé? Mulheres sentadas e homens em pé atrás? Todos sentados como convidados?"
+],
+[
+"votos",
+"Vocês farão votos espontâneos?",
+"sel",
+[
+"Sim, vamos escrever e ler nossos votos",
+"Não, não vamos escrever nossos votos"
+]
+],
+[
+"pap_cer",
+"Papelaria da cerimônia",
+"area",
+"Ex.: LÁGRIMAS DE ALEGRIA - 60 UN; CADERNO DE VOTOS - 2 UN; LEQUE - 40 UN; REPELENTE - 40 UN. Papelaria da festa fica mais abaixo."
+],
+[
+"civil",
+"A cerimônia terá efeito civil? Quem serão as testemunhas?",
+"area"
+],
+[
+"porta_alianca",
+"Porta aliança, já definiram?",
+"text"
+],
+[
+"obs_cer",
+"Observações importantes sobre a cerimônia",
+"area",
+"Tudo o que achar importante nos passar."
+]
+]
+},
+{
+"t": "Madrinhas e padrinhos",
+"h": "",
+"f": [
+[
+"traje_padrinhos",
+"Quais solicitações foram feitas para o traje dos padrinhos?",
+"area"
+],
+[
+"lapela",
+"Padrinhos usarão lapela?",
+"text",
+"Sim, Não ou outro."
+],
+[
+"traje_madrinhas",
+"Quais solicitações foram feitas para o traje das madrinhas?",
+"area"
+],
+[
+"madr_usam",
+"Madrinhas usarão",
+"text",
+"Buquê, corsage, pulseira…"
+],
+[
+"pad_noiva",
+"Padrinhos da noiva (ordem de entrada)",
+"area",
+"Coloque * na frente de quem for irmão(ã). Ordem sugerida: irmãos, tios, primos, amigos. Formato: 1. MADRINHA E PADRINHO - CASADOS / NAMORADOS / AMIGOS / NEM SE CONHECEM"
+],
+[
+"pad_noivo",
+"Padrinhos do noivo (ordem de entrada)",
+"area",
+"Coloque * na frente de quem for irmão(ã). Mesmo formato dos padrinhos da noiva."
+]
+]
+},
+{
+"t": "Damas e pajens",
+"h": "É importante ter um responsável para acompanhar as crianças, especialmente menores de 6 anos.",
+"f": [
+[
+"dama_saude",
+"Alguma dessas crianças é intolerante à lactose ou diabética?",
+"text",
+"Levamos balas macias e pirulitos. Se quiserem algo mais incrementado, entreguem na semana do casamento."
+],
+[
+"damas",
+"Lista de damas e pajens",
+"area",
+"Para cada um: nome e idade; nome e telefone da mãe ou responsável; o que fará ou levará (placa, flores, alianças). Ex.: ANA 2 ANOS - Mãe Jussara 11xxxxxxxx - Vai levar a plaquinha."
+]
+]
+},
+{
+"t": "Demais entradas do cortejo",
+"h": "",
+"f": [
+[
+"avos_cortejo",
+"Haverá entrada de algum avô(ó) no cortejo? Quais e levando o quê?",
+"area"
+],
+[
+"demoiselles",
+"Haverá entrada de demoiselles?",
+"area",
+"Nome e telefone de cada uma, já na ordem de entrada, e o que cada uma levará."
+],
+[
+"outros_cortejo",
+"Haverá entrada de outra pessoa no cortejo? De quem?",
+"area",
+"Em que momento e levando o quê? Nome e celular de cada um."
+],
+[
+"noivo_entra",
+"Noivo entra com quem?",
+"text",
+"Nome e grau de parentesco."
+],
+[
+"noiva_entra",
+"Noiva entra com quem?",
+"text",
+"Nome e grau de parentesco."
+]
+]
+},
+{
+"t": "Músicas da cerimônia religiosa",
+"h": "A ordem de entrada não é necessariamente esta.",
+"f": [
+[
+"musicas",
+"Músicas da cerimônia",
+"area",
+"Para cada momento: nome da música / cantor / link do YouTube / cantada ou instrumental. Momentos: entrada do noivo, dos pais, dos padrinhos, das damas, da noiva (com marcha nupcial?), das alianças, cumprimentos aos padrinhos (3 ou 4 músicas) e saída dos noivos (música bem agitada)."
+],
+[
+"musica_outra",
+"Música para outro momento ou entrada",
+"area"
+]
+]
+},
+{
+"t": "Detalhes da decoração",
+"h": "Envie fotos de referência no grupo (ou em particular, se o noivo não puder ver antes).",
+"f": [
+[
+"buque",
+"Modelo do buquê da noiva",
+"area",
+"Descreva cores e modelo."
+],
+[
+"lapela_pad",
+"Modelo da flor de lapela para padrinhos",
+"area"
+],
+[
+"lapela_noivo",
+"Modelo da flor de lapela para o noivo e pais",
+"area"
+]
+]
+},
+{
+"t": "Detalhes da recepção",
+"h": "",
+"f": [
+[
+"mesas",
+"Haverá mesas reservadas para pais, irmãos e avós dos noivos?",
+"area",
+"Uma mesa para cada grupo, com quantas cadeiras?"
+],
+[
+"porta_guard",
+"Haverá porta-guardanapos? Quantos?",
+"text",
+"Quer que recolhamos no final da festa?"
+],
+[
+"lanche",
+"Lanche do casal antes de entrar na recepção, e bebida durante a festa",
+"area",
+"Algo específico que amem ou não gostem de jeito nenhum? E sobre o coquetel, algo do cardápio que não gostem?"
+],
+[
+"alergia",
+"O noivo ou a noiva tem alergia a alguma comida que TERÁ na festa?",
+"text"
+],
+[
+"mus_entrada",
+"Música animada para o casal entrar na recepção",
+"text",
+"Nome da música / cantor / link do YouTube."
+],
+[
+"danca",
+"O casal vai dançar alguma música?",
+"area",
+"Coreografia só dos dois ou dança rápida para registro das fotos? Nome da música / cantor / link."
+],
+[
+"agradecimento",
+"No agradecimento, os dois falam no microfone ou apenas um? Qual?",
+"text"
+],
+[
+"pista_pad",
+"Os padrinhos aguardam na pista de dança?",
+"area",
+"1) Padrinhos na pista para o brinde. 2) Padrinhos na pista, sem brinde. 3) Brinde só os dois, na mesa do bolo, com coca-cola, espumante, uísque ou drink do bar."
+],
+[
+"espumante",
+"O noivo vai querer estourar o espumante ou as taças já podem ir servidas?",
+"area",
+"Taças do buffet ou alguma especial? Se for brinde com todos os padrinhos, peça a quantidade de espumante."
+],
+[
+"gravata",
+"Haverá corte de gravata e sapatinho?",
+"area",
+"Precisa de gravata, caixa para o dinheiro (que não seja de papelão), adesivos, itens para fazer barulho e uma lembrancinha. Só entregamos os itens, não organizamos o momento."
+],
+[
+"chinelos",
+"Haverá chinelos/rasteirinhas para as convidadas? Quantos?",
+"area",
+"Entregues já separados por numeração. Separe também para mães e madrinhas, com etiqueta de nome. Não separe para quem não faz parte do cortejo."
+],
+[
+"toalete",
+"Haverá kit toalete?",
+"text"
+],
+[
+"bebidas",
+"Bebidas extras",
+"area",
+"Bebidas que vocês trarão a mais (uísque, espumante etc.)."
+],
+[
+"caixa_doces",
+"Caixa de doces",
+"area",
+"Fazemos para os noivos. Podemos fazer também para os pais?"
+],
+[
+"deco_extra",
+"Algum item de decoração extra?",
+"area",
+"Flâmula de boas-vindas, espelho, plaquinha de cadeiras, topo do bolo, quadro de digitais etc."
+],
+[
+"pedido",
+"Algum pedido especial?",
+"area",
+"Algo que viram em outro casamento e não querem que aconteça."
+],
+[
+"lembrancinhas",
+"Lembrancinhas",
+"text",
+"O que será e a quantidade por pessoa."
+],
+[
+"pap_festa",
+"Papelaria da festa",
+"area",
+"Ex.: MENU - 40 UN; VALE CONFORTO - 100 UN; PLACA PIX - 2 UN; CADERNO DE ASSINATURA - 1 UN."
+]
+]
+},
+{
+"t": "Fotos na mesa do bolo",
+"h": "Além das tradicionais com pais e irmãos. Cuidado com fotos demais!",
+"f": [
+[
+"foto1",
+"Grupo 01: quem faz questão de ter foto",
+"area",
+"Ex.: Tia Ana, Tio João e Prima Vanessa. Coloque pelo menos 1 telefone de cada responsável, que reunirá o grupo na hora."
+],
+[
+"foto2",
+"Grupo 02: nomes de todos que devem participar dessa foto",
+"area",
+"Mesmo formato do grupo 01."
+]
+]
+}
+];
+const KEY="vme_q_dia_v2";let st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const root=document.getElementById("form"),all=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}prog()}
+function prog(){let n=0;all.forEach(k=>{if((st[k]||"").toString().trim())n++});document.getElementById("prog").textContent=n+" de "+all.length+" respondidas"}
+S.forEach(s=>{
+ const sec=document.createElement("section"),h=document.createElement("h2");h.textContent=s.t;sec.appendChild(h);
+ if(s.h){const p=document.createElement("p");p.className="hint";p.textContent=s.h;sec.appendChild(p)}
+ s.f.forEach(([k,l,ty,x])=>{
+  all.push(k);
+  const lb=document.createElement("label");lb.htmlFor=k;lb.textContent=l;
+  const opts=ty==="sel"?x:null,sub=ty==="sel"?null:x;
+  if(sub){const sp=document.createElement("span");sp.className="sub";sp.textContent=sub;lb.appendChild(sp)}
+  let el;
+  if(ty==="sel"){el=document.createElement("select");const o0=document.createElement("option");o0.value="";o0.textContent="Selecione…";el.appendChild(o0);opts.forEach(o=>{const op=document.createElement("option");op.value=o;op.textContent=o;el.appendChild(op)})}
+  else if(ty==="area"){el=document.createElement("textarea")}
+  else{el=document.createElement("input");el.type=ty}
+  el.id=k;el.value=st[k]||"";
+  el.addEventListener("input",()=>{st[k]=el.value;save()});
+  el.addEventListener("change",()=>{st[k]=el.value;save()});
+  sec.appendChild(lb);sec.appendChild(el);
+ });
+ root.appendChild(sec);
+});
+prog();
+function fmt(k,v){if(k==="data"&&/^\d{4}-\d\d-\d\d$/.test(v)){const[a,b,c]=v.split("-");return c+"/"+b+"/"+a}return v}
+function build(){
+ let o="BRIEFING DO GRANDE DIA\n";
+ S.forEach(s=>{o+="\n== "+s.t.toUpperCase()+" ==\n";s.f.forEach(([k,l])=>{const v=(st[k]||"").toString().trim();o+=l+"\n→ "+(v?fmt(k,v):"(em branco)")+"\n"})});
+ return o;
+}
+const go=document.getElementById("go"),back=document.getElementById("back"),out=document.getElementById("out"),txt=document.getElementById("txt"),msg=document.getElementById("msg");
+go.onclick=async()=>{
+ if(out.style.display!=="block"){
+  txt.value=build();out.style.display="block";root.style.display="none";back.style.display="block";go.textContent="Copiar respostas";window.scrollTo(0,0);return;
+ }
+ let ok=false;
+ try{await navigator.clipboard.writeText(txt.value);ok=true}catch(e){}
+ if(!ok){txt.focus();txt.select();try{ok=document.execCommand("copy")}catch(e){}}
+ msg.innerHTML="";const p=document.createElement("p");p.className=ok?"ok":"hint";
+ p.textContent=ok?"Copiado! Agora é só colar na conversa com a Victoria.":"Toque no texto, selecione tudo e copie.";msg.appendChild(p);
+};
+back.onclick=()=>{out.style.display="none";root.style.display="block";back.style.display="none";go.textContent="Gerar respostas para enviar";window.scrollTo(0,0)};
+</script>
+</body>
+</html>
