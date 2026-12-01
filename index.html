@@ -626,6 +626,96 @@ const S=[
 "Mesmo formato do grupo 01."
 ]
 ]
+},
+{
+"t": "Mesa de doces e sobremesa",
+"h": "Últimos detalhes para o jantar e as sobremesas.",
+"f": [
+[
+"doces_lib",
+"Querem que liberemos os doces após as fotos na mesa do bolo ou só após o jantar?",
+"area",
+"Aconselhamos uns 40 minutos após as fotos na mesa do bolo, mas tem casal que prefere segurar mais tempo."
+]
+]
+},
+{
+"t": "Sobre a música da festa",
+"h": "Ajuda o DJ e a banda a acertarem o clima.",
+"f": [
+[
+"mus_nao",
+"Quais tipos de música NÃO podem ser tocados?",
+"area",
+""
+],
+[
+"mus_estilos",
+"Quais estilos musicais os noivos mais gostam?",
+"area",
+""
+],
+[
+"banda_palco",
+"Se houver banda na festa, ela pode chamar o casal para subir no palco ou não gostam disso?",
+"area",
+""
+],
+[
+"banda_bebida",
+"Há alguma restrição de bebida alcoólica para os integrantes da banda?",
+"area",
+"Alguns noivos barram o uísque, porque cerveja os músicos costumam pedir."
+],
+[
+"brincadeira",
+"Tem algum tipo de brincadeira que não querem que façam?",
+"area",
+""
+]
+]
+},
+{
+"t": "E mais",
+"h": "Para fecharmos com tudo organizado.",
+"f": [
+[
+"contato",
+"Nome e telefone da pessoa que acionaremos para qualquer imprevisto",
+"text",
+"Quem é ela? (irmã da noiva, pai do noivo...)"
+],
+[
+"carro_sobras",
+"Em qual carro vamos guardar as sobras da festa?",
+"text",
+"Aconselhamos pelo menos 1 carro mais vazio para isso."
+],
+[
+"remedio",
+"Algum de vocês costuma tomar algum remédio? Para quê?",
+"area",
+"Providenciem um para deixar com o cerimonial no dia do casamento."
+],
+[
+"lente",
+"Algum de vocês usa lente de contato?",
+"text",
+"Se sim, entregue os acessórios no dia para levarmos até vocês."
+],
+[
+"site",
+"Fizeram site do casamento? Qual o endereço?",
+"text",
+""
+],
+[
+"algo_mais",
+"Algo mais...",
+"area",
+"Se houver algum detalhe, preferência ou informação que não perguntamos, escrevam aqui."
+]
+]
 }
 ];
 const KEY="vme_q_dia_v2";let st={};
@@ -660,15 +750,29 @@ function build(){
  return o;
 }
 const go=document.getElementById("go"),back=document.getElementById("back"),out=document.getElementById("out"),txt=document.getElementById("txt"),msg=document.getElementById("msg");
-go.onclick=async()=>{
- if(out.style.display!=="block"){
-  txt.value=build();out.style.display="block";root.style.display="none";back.style.display="block";go.textContent="Copiar respostas";window.scrollTo(0,0);return;
- }
- let ok=false;
+const ENDPOINT="";
+function pack(){const r=[];S.forEach(sec=>sec.f.forEach(([k,l])=>{const v=(st[k]||"").toString().trim();r.push({s:sec.t,p:l,r:v?fmt(k,v):""})}));return {casal:(st.casal||"").trim(),enviadoEm:new Date().toISOString(),respostas:r}}
+async function copyTxt(){let ok=false;
  try{await navigator.clipboard.writeText(txt.value);ok=true}catch(e){}
  if(!ok){txt.focus();txt.select();try{ok=document.execCommand("copy")}catch(e){}}
- msg.innerHTML="";const p=document.createElement("p");p.className=ok?"ok":"hint";
- p.textContent=ok?"Copiado! Agora é só colar na conversa com a Victoria.":"Toque no texto, selecione tudo e copie.";msg.appendChild(p);
+ return ok}
+function note(t,c){msg.innerHTML="";const p=document.createElement("p");p.className=c;p.textContent=t;msg.appendChild(p)}
+go.onclick=async()=>{
+ if(out.style.display!=="block"){
+  if(ENDPOINT&&!(st.casal||"").trim()){alert("Preencha o nome do casal na primeira pergunta.");window.scrollTo(0,0);return}
+  txt.value=build();out.style.display="block";root.style.display="none";back.style.display="block";go.textContent=ENDPOINT?"Enviar para a Victoria":"Copiar respostas";window.scrollTo(0,0);return;
+ }
+ if(ENDPOINT){
+  go.disabled=true;go.textContent="Enviando…";
+  try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(pack())});
+   note("Enviado! A Victoria já recebeu as suas respostas. Se precisar mudar algo, toque em Editar e envie de novo.","ok");go.textContent="Enviar de novo";
+  }catch(e){note("Não foi possível enviar agora. Confira a internet e tente de novo, ou copie o texto abaixo e mande no WhatsApp.","hint");go.textContent="Tentar enviar de novo"}
+  go.disabled=false;
+  const b=document.createElement("button");b.className="sec";b.textContent="Copiar texto";b.style.marginTop="10px";b.onclick=async()=>{note(await copyTxt()?"Copiado! Pode colar na conversa com a Victoria.":"Toque no texto, selecione tudo e copie.","ok")};msg.appendChild(b);
+  return;
+ }
+ const ok=await copyTxt();
+ note(ok?"Copiado! Agora é só colar na conversa com a Victoria.":"Toque no texto, selecione tudo e copie.",ok?"ok":"hint");
 };
 back.onclick=()=>{out.style.display="none";root.style.display="block";back.style.display="none";go.textContent="Gerar respostas para enviar";window.scrollTo(0,0)};
 </script>
