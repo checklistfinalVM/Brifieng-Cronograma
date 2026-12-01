@@ -62,6 +62,12 @@ const S=[
 "h": "Reconfirmando as informações importantes do evento. Horários, locais e pessoas podem mudar depois do contrato.",
 "f": [
 [
+"casal",
+"Nome do casal",
+"text",
+"Ex.: Yasmin e Hugo"
+],
+[
 "data",
 "Data do evento",
 "date"
@@ -649,7 +655,7 @@ S.forEach(s=>{
 prog();
 function fmt(k,v){if(k==="data"&&/^\d{4}-\d\d-\d\d$/.test(v)){const[a,b,c]=v.split("-");return c+"/"+b+"/"+a}return v}
 function build(){
- let o="BRIEFING DO GRANDE DIA\n";
+ let o="BRIEFING DO GRANDE DIA"+((st.casal||"").trim()?" - "+(st.casal||"").trim().toUpperCase():"")+"\n";
  S.forEach(s=>{o+="\n== "+s.t.toUpperCase()+" ==\n";s.f.forEach(([k,l])=>{const v=(st[k]||"").toString().trim();o+=l+"\n→ "+(v?fmt(k,v):"(em branco)")+"\n"})});
  return o;
 }
